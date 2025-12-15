@@ -1,0 +1,21 @@
+# 广告视频生成系统 - 依赖清单
+
+# Web框架
+Django>=4.2.0
+
+# Google ADK框架
+google-genai
+
+# TTS语音合成
+edge-tts>=6.1.0
+
+# HTTP请求
+requests>=2.31.0
+
+# ============================================
+# 注意事项:
+# 1. 需要Python 3.9+
+# 2. 需要安装FFmpeg (https://ffmpeg.org/)
+# 3. 使用Gemini需要设置环境变量: GOOGLE_API_KEY
+# 4. 使用Ollama需要先启动服务: ollama serve
+# ============================================

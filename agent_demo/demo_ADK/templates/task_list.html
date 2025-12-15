@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}任务列表 - 广告视频生成系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2><i class="fas fa-list"></i> 任务列表</h2>
+        <p class="text-muted">查看所有视频生成任务</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'index' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 创建新任务
+        </a>
+    </div>
+</div>
+
+<!-- 状态筛选 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="btn-group" role="group">
+            <a href="{% url 'task_list' %}" 
+               class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="fas fa-list"></i> 全部
+            </a>
+            <a href="?status=pending" 
+               class="btn btn-sm {% if current_status == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                <i class="fas fa-clock"></i> 等待中
+            </a>
+            <a href="?status=running" 
+               class="btn btn-sm {% if current_status == 'running' %}btn-info{% else %}btn-outline-info{% endif %}">
+                <i class="fas fa-spinner"></i> 运行中
+            </a>
+            <a href="?status=success" 
+               class="btn btn-sm {% if current_status == 'success' %}btn-success{% else %}btn-outline-success{% endif %}">
+                <i class="fas fa-check"></i> 成功
+            </a>
+            <a href="?status=failed" 
+               class="btn btn-sm {% if current_status == 'failed' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                <i class="fas fa-times"></i> 失败
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 任务表格 -->
+<div class="card">
+    <div class="card-body">
+        {% if tasks %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th width="80">状态</th>
+                        <th>关键词</th>
+                        <th>模型</th>
+                        <th>创建时间</th>
+                        <th width="100">时长</th>
+                        <th width="120">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>
+                            <span class="status-badge status-{{ task.status }}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ task.keyword }}</strong>
+                            {% if task.topic_title %}
+                            <br>
+                            <small class="text-muted">{{ task.topic_title|truncatewords:10 }}</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small>{{ task.model_name }}</small>
+                        </td>
+                        <td>
+                            {{ task.created_at|date:"m-d H:i" }}
+                        </td>
+                        <td>
+                            {% if task.duration %}
+                                {{ task.duration|floatformat:1 }}s
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'task_detail' task.task_id %}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> 详情
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <p class="text-muted">
+                {% if current_status %}
+                    暂无"{{ current_status }}"状态的任务
+                {% else %}
+                    暂无任务记录
+                {% endif %}
+            </p>
+            <a href="{% url 'index' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> 创建第一个任务
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 分页提示 -->
+{% if tasks %}
+<div class="mt-3 text-center">
+    <small class="text-muted">
+        <i class="fas fa-info-circle"></i> 最多显示50条任务记录
+    </small>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // 可以添加表格排序、搜索等功能
+});
+</script>
+{% endblock %}
